@@ -9,6 +9,9 @@ window.PRESELL_CONFIG = {
   // Delay before redirecting, in milliseconds.
   delayAfterClick: 650,
 
+  // TikTok Pixel ID (leave empty if you don't want to load it).
+  tiktokPixelId: 'D9H9FG3C77U0ITV7IK6G',
+
   // Presell texts for this language.
   title: 'Verificação de segurança',
   checkboxText: 'Não sou um robô',

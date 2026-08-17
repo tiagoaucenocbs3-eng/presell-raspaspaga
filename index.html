@@ -15,8 +15,11 @@
   var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},n=d.createElement("script");
   n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=d.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
  
-    ttq.load('D9H9FG3C77U0ITV7IK6G');
-    ttq.page();
+    const pixelId = (window.PRESELL_CONFIG && window.PRESELL_CONFIG.tiktokPixelId) || 'D9H9FG3C77U0ITV7IK6G';
+    if (pixelId && pixelId.trim() !== '') {
+      ttq.load(pixelId.trim());
+      ttq.page();
+    }
   }(window, document, 'ttq');
   </script>
   <!-- TikTok Pixel Code End -->
@@ -58,8 +61,36 @@
     let clicked = false;
  
     function getDestinationUrl() {
-      const params = new URLSearchParams(window.location.search);
-      return params.get('to') || params.get('redirect') || params.get('url') || cfg.destinationUrl || '#';
+      const currentParams = new URLSearchParams(window.location.search);
+      let dest = currentParams.get('to') || currentParams.get('redirect') || currentParams.get('url') || cfg.destinationUrl || '#';
+      
+      if (dest === '#') return dest;
+
+      try {
+        const destUrl = new URL(dest, window.location.origin);
+        for (const [key, value] of currentParams.entries()) {
+          if (key !== 'to' && key !== 'redirect' && key !== 'url') {
+            destUrl.searchParams.set(key, value);
+          }
+        }
+        return destUrl.toString();
+      } catch (e) {
+        try {
+          const separator = dest.includes('?') ? '&' : '?';
+          let paramsToAppend = [];
+          for (const [key, value] of currentParams.entries()) {
+            if (key !== 'to' && key !== 'redirect' && key !== 'url') {
+              paramsToAppend.push(encodeURIComponent(key) + '=' + encodeURIComponent(value));
+            }
+          }
+          if (paramsToAppend.length > 0) {
+            return dest + separator + paramsToAppend.join('&');
+          }
+        } catch (err) {
+          // ignore
+        }
+        return dest;
+      }
     }
  
     function isValidDestination(url) {
